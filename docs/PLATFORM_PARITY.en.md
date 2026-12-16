@@ -2,7 +2,7 @@
 
 English | [简体中文](PLATFORM_PARITY.md) | [Home](../README.en.md) | [Validation](VALIDATION.en.md)
 
-Updated: 2026-10-13. This table describes actual processing entry points in the current source. Package versions and completed checks are recorded in [Releases](RELEASES.md) and Validation. Implemented features do not imply testing on every phone, model or third-party service.
+Updated: 2026-12-16. This table describes actual processing entry points in the current source. Package versions and completed checks are recorded in [Releases](RELEASES.md) and Validation. Implemented features do not imply testing on every phone, model or third-party service.
 
 ## Image tools and shared operations
 
@@ -11,6 +11,7 @@ Updated: 2026-10-13. This table describes actual processing entry points in the 
 | Dual image and restoration | Animated PNG, paired covers, text layers, numbering, batch export/restoration | Same purpose and processing entry points; system file picker for import |
 | Background reveal | Monochrome/color, five methods, custom effective strength, actual white/black previews and QR linkage | Same purpose and choices; third-party transparency rendering still needs testing |
 | Scramble/restoration | Original-file attachment, lossless pixels and JPEG; batches and actual file size | Same three modes; default 1200-pixel working canvas, optional 2048 or original; original-file mode still retains complete source bytes |
+| Compress images | PNG/JPEG at original dimensions and format, with lossless, balanced and 75% target modes | Same modes. Savings vary by content, encoder and available memory. |
 | File disguise | JPEG, copy/b, PNG ZIP and IDAT ZIP, video/archive restoration | Same four containers and restoration; selected cover keeps its aspect ratio, default edge 1600 with 1200/2048/original alternatives and proportional cover-budget reduction |
 | Manual QQ round-trip report | Choose sent/received files, check size/hash, record channel and export report | Same actual comparison/report purpose; it does not establish untested QQ transfer methods |
 | GIF | Queue, delay, size, looping and Play/Stop preview | Same choices; delay 20–10000 ms, edge 100–2048 px; playback stops on hidden pages |

@@ -2,7 +2,7 @@
 
 [English](README.en.md) | [简体中文](README.md)
 
-A local Windows / Android image toolbox for dual-image PNGs, background reveal, pixel scrambling, file packaging, GIFs, metadata cleanup, redaction, generation-parameter reading and QR codes. No account is required and image processing does not upload files.
+A local Windows / Android image toolbox for dual-image PNGs, background reveal, pixel scrambling, image compression, file packaging, GIFs, metadata cleanup, redaction, generation-parameter reading and QR codes. No account is required and image processing does not upload files.
 
 Standalone local web tool: [open HTML](obfuscation/index.html). Single-file local processing with ready-to-use defaults, round counts, shift/round restore candidates, batch subsets, cancellation, ZIP and language switching. [Use online](https://penumbrill.github.io/AI-Image-Toolbox/). Requires Canvas and Worker.
 
@@ -19,13 +19,14 @@ Choose a tool in the left toolbox; on Android, open the menu for a scrollable to
 1. [Dual image](#dual)
 2. [Background reveal](#background)
 3. [Scramble](#scramble)
-4. [File disguise](#disguise)
-5. [Make GIF](#gif)
-6. [Clean info](#clean)
-7. [Redact](#redact)
-8. [Read tags](#tags)
-9. [QR codes](#qr)
-10. [Settings](#settings)
+4. [Compress images](#compress)
+5. [File disguise](#disguise)
+6. [Make GIF](#gif)
+7. [Clean info](#clean)
+8. [Redact](#redact)
+9. [Read tags](#tags)
+10. [QR codes](#qr)
+11. [Settings](#settings)
 
 <a id="dual"></a>
 ## 1. Dual image
@@ -104,10 +105,32 @@ Rearrange image pixels along a Gilbert curve, with single or repeated scrambling
 
 Client outputs use the Scramble subfolder; web outputs use browser downloads. PNG images with unchanged dimensions and pixels can be restored with matching coefficient and rounds. Lossy re-encoding, resizing, screenshots and green clipping cannot be undone. Browser Canvas may round transparent pixel colors. Original file encoding and metadata are not restored. Platform publishing outcomes require actual verification.
 
-<a id="disguise"></a>
 - Searches shifts 0–2 (step 0.1) and rounds 1–20, ranked by image continuity. Different parameters can give the same permutation, so identification may not be unique. Confirm the preview. Resizing, green adjustment or parameters outside this range may leave no correct candidate.
 
-## 4. File disguise
+<a id="compress"></a>
+## 4. Compress images
+
+Reduce the file size of static PNG, JPG and JPEG images locally. The format, width, height, pixel count and PNG transparency stay the same.
+
+### Steps
+
+1. Open Compress images directly below Scramble and import one or more files. Windows also supports drag and drop.
+2. Choose a mode and a destination. To try reducing a 4 MB file to about 1 MB, select Target 75% savings (lossy).
+3. Choose Compress all or Compress selected. On Android, checked items take priority. Review the original size, output size and percentage saved.
+
+### Options and usage details
+
+- Lossless is the default. It preserves pixel values by optimizing PNG encoding or removing JPEG metadata. Some JPEGs have no room for further lossless savings.
+- Balanced (lossy) slightly reduces PNG color precision or re-encodes JPEG at quality 88. Target 75% savings (lossy) tries different palette sizes or JPEG quality levels. Banding or loss of detail can occur.
+- Actual savings depend on the source. Transparent, indexed and high-bit-depth PNGs may shrink less. Animated and interlaced PNGs are skipped.
+- Compression may discard prompts, workflows and other embedded data. Keep originals, especially for scrambled images, disguised files and AI artwork.
+
+### Output, restoration and compatibility
+
+Only smaller copies are saved to the compression subfolder shown under Destination. Files with no reduction are marked as skipped. Originals remain intact.
+
+<a id="disguise"></a>
+## 5. File disguise
 
 Combine a video or archive with a cover in a JPG/PNG-looking file, then extract the original. Videos are not transcoded and source archives are not recompressed.
 
@@ -133,7 +156,7 @@ Combine a video or archive with a cover in a JPG/PNG-looking file, then extract 
 Outputs use the File disguise subfolder. Transfer original files: image re-encoding by websites or chat apps can discard attached data. A successful comparison verifies that specific transfer, not every client. Packaging is not encryption.
 
 <a id="gif"></a>
-## 5. Make GIF
+## 6. Make GIF
 
 Combine still images into an animated GIF in queue order, with playback before export.
 
@@ -155,7 +178,7 @@ Combine still images into an animated GIF in queue order, with playback before e
 Outputs use the Make GIF subfolder. A GIF does not retain original source files; their encoding, metadata and detail lost through resizing cannot be recovered from it.
 
 <a id="clean"></a>
-## 6. Clean info
+## 7. Clean info
 
 Separate panels remove generation prompts, workflows and container metadata from images and videos. Images: PNG/APNG, JPG, WebP, GIF. Videos: MP4/MOV/M4V, WebM/MKV. Input files are preserved.
 
@@ -178,7 +201,7 @@ Outputs use the Clean info subfolder and retain the source format where possible
 <a id="redact"></a>
 - The video panel supports MP4/MOV/M4V and WebM/MKV. It removes container workflows, prompts, text, dates and attachments written by ComfyUI/WebUI without re-encoding audio/video, preserving audio, duration, dimensions, frame rate and rotation. It does not remove visible watermarks or information inside encoded streams; unsupported container structures report an error.
 
-## 7. Redact
+## 8. Redact
 
 Select areas with a rectangle or brush and apply mosaic, blur or solid fill. Supports undo, redo and resetting to the original.
 
@@ -201,7 +224,7 @@ Select areas with a rectangle or brush and apply mosaic, blur or solid fill. Sup
 Outputs use the Redact subfolder as a static PNG of the full canvas. Animated inputs use the first frame. Sources are not overwritten; after closing the session, replaced original pixels cannot be restored from the redacted result.
 
 <a id="tags"></a>
-## 8. Read tags
+## 9. Read tags
 
 Read existing Stable Diffusion WebUI / ComfyUI generation parameters stored in image metadata. This does not infer prompts from visual content.
 
@@ -223,7 +246,7 @@ Read existing Stable Diffusion WebUI / ComfyUI generation parameters stored in i
 TXT outputs use the Read tags subfolder with unique names. This feature does not download models, generate images or recover deleted parameters.
 
 <a id="qr"></a>
-## 9. QR codes
+## 10. QR codes
 
 Encode a website URL, text or vCard in a standard QR code, or extract QR content from a QQ, WeChat or other screenshot and fuse only that code into a base image. Standard QR scanners can read the result; the scanning app determines how to handle the content. Images, recognition and inference stay local with no uploads.
 
@@ -265,7 +288,7 @@ Encode a website URL, text or vCard in a standard QR code, or extract QR content
 Outputs use the QR codes subfolder; AI exports PNG. The QR contains the selected URL, text or vCard rather than original image bytes. Website access still needs connectivity and destination permissions. Models retain their own licenses; the human parser follows NVIDIA SegFormer’s noncommercial license, so check separate authorization for commercial use. Windows AI checks the exact full content with two local decoders at original and thumbnail sizes. Validation establishes local decoding at the tested scales, not success with every phone, camera or recompressed version. Content is never opened automatically.
 
 <a id="settings"></a>
-## 10. Settings
+## 11. Settings
 
 Set interface language, padding and available default parameters, and view project and license information.
 

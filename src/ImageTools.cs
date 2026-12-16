@@ -80,7 +80,7 @@ namespace QQImageSwitch
             }
             return 1;
         }
-        static byte[] OrientationExif(int orientation)
+        internal static byte[] OrientationExif(int orientation)
         {return new byte[]{73,73,42,0,8,0,0,0,1,0,18,1,3,0,1,0,0,0,(byte)orientation,0,0,0,0,0,0,0};}
         static void VerifyClean(byte[] bytes)
         {
@@ -129,7 +129,7 @@ namespace QQImageSwitch
                 Buffer.BlockCopy(BitConverter.GetBytes((uint)(clean.Length-8)),0,clean,4,4);return clean;
             }
         }
-        static byte[] CleanJpeg(byte[] bytes)
+        internal static byte[] CleanJpeg(byte[] bytes)
         {
             using(var output=new MemoryStream())
             {

@@ -82,7 +82,7 @@ namespace QQImageSwitch
             try{for(int y=0;y<source.Height;y++)Marshal.Copy(pixels,y*source.Width,IntPtr.Add(locked.Scan0,y*locked.Stride),source.Width);}finally{bitmap.UnlockBits(locked);}
             return bitmap;
         }
-        static void Encode(Bitmap image,Stream stream,int quality,CancellationToken token,bool black=false)
+        internal static void Encode(Bitmap image,Stream stream,int quality,CancellationToken token,bool black=false)
         {
             if(quality<=0){LosslessPng.WriteBest(image,stream,token);return;}
             if(quality>100)throw new ArgumentOutOfRangeException("quality");

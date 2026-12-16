@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
@@ -43,20 +44,23 @@ namespace QQImageSwitch
                 while(guide.Controls.Count>0)guide.Controls[0].Dispose();
                 guide.RowStyles.Clear();guide.RowCount=0;anchors.Clear();links.Clear();
                 var data=TutorialContent.Load();Ui.Add(guide,Ui.Text(data.contents,16,true));
-                var toc=Ui.Column(new Padding(0));Ui.Add(guide,toc);
+                var toc=Ui.Column(new Padding(0));toc.SuspendLayout();Ui.Add(guide,toc);
                 for(int i=0;i<data.chapters.Length;i++)
                 {
                     int index=i;var button=Ui.Button((i+1)+". "+data.chapters[i].title,delegate{Jump(anchors[index]);});
                     button.TextAlign=ContentAlignment.MiddleLeft;button.Dock=DockStyle.Top;
                     Ui.Add(toc,button);links.Add(button);
                 }
+                toc.ResumeLayout(false);
                 for(int i=0;i<data.chapters.Length;i++)
                 {
-                    var c=data.chapters[i];var card=Ui.Column(new Padding(18));card.BackColor=Color.White;card.Margin=new Padding(0,12,0,4);Ui.Add(guide,card);anchors.Add(card);
+                    var c=data.chapters[i];var card=Ui.Column(new Padding(18));card.SuspendLayout();card.BackColor=Color.White;card.Margin=new Padding(0,12,0,4);Ui.Add(guide,card);anchors.Add(card);
                     Ui.Add(card,Ui.Text((i+1)+". "+c.title,17,true));Ui.Add(card,Ui.Text(c.intro));
-                    Ui.Add(card,Ui.Text(c.stepsTitle,12,true));for(int j=0;j<c.steps.Length;j++)Ui.Add(card,Ui.Text((j+1)+". "+c.steps[j]));
-                    Ui.Add(card,Ui.Text(c.optionsTitle,12,true));foreach(string item in c.options)Ui.Add(card,Ui.Text("• "+item));
+                    Ui.Add(card,Ui.Text(c.stepsTitle,12,true));
+                    Ui.Add(card,Ui.RawText(string.Join("\n\n",c.steps.Select((item,index)=>(index+1)+". "+item)),10));
+                    Ui.Add(card,Ui.Text(c.optionsTitle,12,true));Ui.Add(card,Ui.RawText("• "+string.Join("\n\n• ",c.options),10));
                     Ui.Add(card,Ui.Text(c.outputTitle,12,true));Ui.Add(card,Ui.Text(c.output));Ui.Add(card,Ui.Button(data.back,delegate{Scroller.AutoScrollPosition=Point.Empty;}));
+                    card.ResumeLayout(false);
                 }
             }
             finally{guide.ResumeLayout(true);Scroller.AutoScrollPosition=Point.Empty;}
@@ -71,7 +75,7 @@ namespace QQImageSwitch
         internal async Task CheckBehavior(string folder)
         {
             Directory.CreateDirectory(folder);var form=(MainForm)FindForm();var prior=form.ClientSize;bool english=L.English;
-            try{foreach(bool en in new[]{false,true}){L.Set(en?"en":"zh");foreach(var size in new[]{new Size(900,700),new Size(1500,950)}){form.ClientSize=size;await Task.Delay(80);Application.DoEvents();form.ValidateLayout();if(links.Count!=10||anchors.Count!=10||Footer.Visible)throw new Exception("Tutorial navigation or read-only layout failed");links[9].PerformClick();await Task.Delay(30);if(Scroller.AutoScrollPosition.Y>=-100)throw new Exception("Tutorial chapter jump failed");links[0].PerformClick();await Task.Delay(30);Scroller.AutoScrollPosition=Point.Empty;await Task.Delay(30);using(var bitmap=new Bitmap(form.Width,form.Height)){form.DrawToBitmap(bitmap,new Rectangle(Point.Empty,bitmap.Size));bitmap.Save(Path.Combine(folder,"guide-"+(en?"en":"zh")+"-"+size.Width+".png"));}}}File.WriteAllText(Path.Combine(folder,"result.txt"),"PASS: offline bilingual guide, ten chapters, chapter jumps, read-only footer, narrow/wide layouts.");}
+            try{foreach(bool en in new[]{false,true}){L.Set(en?"en":"zh");foreach(var size in new[]{new Size(900,700),new Size(1500,950)}){form.ClientSize=size;await Task.Delay(80);Application.DoEvents();form.ValidateLayout();if(links.Count!=11||anchors.Count!=11||Footer.Visible)throw new Exception("Tutorial navigation or read-only layout failed");links[10].PerformClick();await Task.Delay(30);if(Scroller.AutoScrollPosition.Y>=-100)throw new Exception("Tutorial chapter jump failed");links[0].PerformClick();await Task.Delay(30);Scroller.AutoScrollPosition=Point.Empty;await Task.Delay(30);using(var bitmap=new Bitmap(form.Width,form.Height)){form.DrawToBitmap(bitmap,new Rectangle(Point.Empty,bitmap.Size));bitmap.Save(Path.Combine(folder,"guide-"+(en?"en":"zh")+"-"+size.Width+".png"));}}}File.WriteAllText(Path.Combine(folder,"result.txt"),"PASS: offline bilingual guide, eleven chapters, chapter jumps, read-only footer, narrow/wide layouts.");}
             finally{form.ClientSize=prior;L.Set(english?"en":"zh");}
         }
 #endif

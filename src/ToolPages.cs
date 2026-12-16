@@ -73,16 +73,16 @@ namespace QQImageSwitch
             ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             RowStyles.Add(new RowStyle(SizeType.AutoSize));RowStyles.Add(new RowStyle(SizeType.AutoSize));
             var label=Ui.Text("保存位置");label.Anchor=AnchorStyles.Left;label.Margin=new Padding(0,0,12,8);Controls.Add(label,0,0);
-            text=new SoftInput {Text=location.Load(),Dock=DockStyle.Fill,Margin=new Padding(0,5,12,12)};Controls.Add(text,1,0);
+            text=new SoftInput {Text=location.Current,Dock=DockStyle.Fill,Margin=new Padding(0,5,12,12)};Controls.Add(text,1,0);
             Controls.Add(Ui.Button("浏览…",delegate{Browse();}),2,0);
             hint=Ui.Text(Hint,9);Controls.Add(hint,0,1);SetColumnSpan(hint,3);
             text.Leave+=delegate{Remember();};
             SizeChanged+=delegate{hint.MaximumSize=new Size(Math.Max(100,ClientSize.Width-12),0);};
         }
-        public void Reload(){text.Text=location.Load();}
+        public void Reload(){string path=location.Current;if(text.Text!=path)text.Text=path;hint.Text=Hint;}
         public bool Remember()
         {
-            try{string path=ExportLocation.Normalize(text.Text);location.Save(path);text.Text=path;hint.Text=Hint;return true;}
+            try{if(text.Text==location.Current)return true;string path=ExportLocation.Normalize(text.Text);location.Save(path);text.Text=path;hint.Text=Hint;return true;}
             catch(Exception ex){hint.Text="保存位置有误："+ex.Message;return false;}
         }
         bool Browse()
@@ -121,7 +121,7 @@ namespace QQImageSwitch
             Body=Ui.Column(new Padding(0));Body.Width=1030;Body.SuspendLayout();Scroller.Controls.Add(Body);
             Ui.Add(Body,Ui.Text(title,21,true));Ui.Add(Body,Ui.Text(description,10));
             Footer=Ui.Footer(new Padding(22,12,22,12));Footer.SuspendLayout();Controls.Add(Footer);Scroller.BringToFront();
-            string feature=title=="合成 GIF"?"合成GIF":title=="还原隐藏图"?"双图切换":title=="清除图片信息"?"清信息":title=="打码 / 模糊"?"打码":title=="tag读取"?"tag读取":title=="文件伪装"?"文件伪装":title=="图片混淆"?"图片混淆":title=="二维码制作"?"二维码制作":null;
+            string feature=title=="合成 GIF"?"合成GIF":title=="还原隐藏图"?"双图切换":title=="清除图片信息"?"清信息":title=="打码 / 模糊"?"打码":title=="tag读取"?"tag读取":title=="文件伪装"?"文件伪装":title=="图像体积缩小"?title:title=="图片混淆"?"图片混淆":title=="二维码制作"?"二维码制作":null;
             OutputFolder=new FolderPicker(location,feature);Ui.Add(Footer,OutputFolder);
             Actions=Ui.Flow();Ui.Add(Footer,Actions);
             stop=Ui.Button("停止任务",delegate{Cancel();});stop.Visible=false;Actions.Controls.Add(stop);

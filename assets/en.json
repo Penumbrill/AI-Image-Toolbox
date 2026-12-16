@@ -1056,5 +1056,22 @@
   "元数据块过短。": "Metadata element is too short.",
   "视频缺少 EBML Segment。": "Missing video EBML segment.",
   "不支持加密视频容器。": "Encrypted video containers are unsupported.",
-  "视频样本描述无效。": "Invalid video sample descriptions."
+  "视频样本描述无效。": "Invalid video sample descriptions.",
+  "图像体积缩小": "Compress images",
+  "批量压缩静态 PNG 和 JPG，保留宽高、像素数与原格式。": "Compress static PNG and JPG files at their original dimensions, pixel count and format.",
+  "压缩模式": "Compression mode",
+  "无损优先": "Lossless",
+  "均衡（有损）": "Balanced (lossy)",
+  "目标节省 75%（有损）": "Target 75% savings (lossy)",
+  "仅保存变小的副本。压缩会精简元数据，请保留原图。": "Only smaller copies are saved. Compression removes metadata. Keep your originals.",
+  "无损档保留像素值。目标档可能减少颜色或降低 JPG 画质，实际节省比例因图片而异。": "Lossless preserves pixel values. Target mode can reduce colors or JPEG quality. Savings vary by image.",
+  "压缩全部": "Compress all",
+  "压缩选中": "Compress selected",
+  "未变小，已跳过": "No reduction, skipped",
+  "跳过动画或交错 PNG。": "Animated and interlaced PNG files are skipped.",
+  "请选择格式与扩展名相符的 PNG 或 JPG。": "Choose a PNG or JPG that matches its extension.",
+  "尺寸、格式或方向校验失败。": "Dimensions, format or orientation mismatch.",
+  "原图与压缩结果": "Original and compressed sizes",
+  "导入 PNG / JPG": "Import PNG / JPG",
+  "请先选中要处理的图片。": "Select images to process first."
 }

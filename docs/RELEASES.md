@@ -1,3 +1,30 @@
+# AI Image Editing Tools v0.4.0 — Image Compression & Faster Navigation / 图像体积缩小与切页优化
+
+2026-12-16 · Windows EXE / Android APK
+
+## 中文
+
+- 在“图片混淆”下方新增“图像体积缩小”。可在本机批量处理静态 PNG、JPG 和 JPEG，保留原格式、宽高、总像素数和 PNG 透明度。
+- 默认“无损优先”保留像素值。希望文件更小时可选“均衡”或“目标节省 75%”。后两档有损，可能降低颜色精度或 JPG 画质。实际节省比例取决于原图，75% 为目标值。
+- 压缩后显示前后大小和节省比例。仅保存变小的副本，跳过动画和交错 PNG。压缩会精简元数据，请保留带有工作流、隐藏内容或还原信息的原件。
+- Windows 减少切换页面时的重复读盘、背景重绘和教程布局计算。Android 复用菜单控件。同步中英文内置教程和 README。
+- Android 版本号为 8，沿用原包名和签名。网页版功能保持原样。
+
+## English
+
+- Open **Compress images** below Scramble to process static PNG and JPEG batches locally. Width, height, pixel count, format and PNG transparency are preserved.
+- Lossless is the default. Balanced and Target 75% savings may reduce color precision or JPEG quality. Actual savings depend on the input.
+- Compare sizes and savings for each file. Only smaller copies are saved. Animated and interlaced PNGs are skipped. Keep originals with embedded workflows or recovery data because compression removes metadata.
+- Windows reduces repeated file reads, background painting and guide layout work. Android reuses navigation controls. Both clients include updated English and Chinese guides.
+- Android version code 8 retains the existing application ID and signing certificate. The web tool is unchanged.
+
+## 下载与校验 / Downloads and SHA-256
+
+| File | Size | SHA-256 |
+| --- | ---: | --- |
+| Windows/AI-Image-Editing-Tools.exe | 2348032 bytes | `c9631e11c828c6aedd655139b9a459bed7b0389224037e9c72a6d1fab3e30feb` |
+| Android/AI-Image-Editing-Tools.apk | 48489814 bytes | `9f5b42e226b32f80abb7a726df688f9d1e8160963bd8a45b48aaabb321db750e` |
+
 # AI Image Editing Tools v0.3.0 — Image Scrambling, Video Metadata Cleanup & Web App / 图片混淆、视频清信息与网页版
 
 2026-10-14 · Windows EXE / Android APK / Web

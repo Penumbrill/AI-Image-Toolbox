@@ -16,6 +16,12 @@ namespace QQImageSwitch
             path.AddArc(rectangle.Right-diameter,rectangle.Bottom-diameter,diameter,diameter,0,90);
             path.AddArc(rectangle.X,rectangle.Bottom-diameter,diameter,diameter,90,90);path.CloseFigure();return path;
         }
+        // A transparent label or button may request only a tiny part of a large card.
+        public static void PaintBackdrop(Graphics g,Bitmap image)
+        {
+            Rectangle clip=Rectangle.Intersect(Rectangle.Round(g.VisibleClipBounds),new Rectangle(Point.Empty,image.Size));
+            if(!clip.IsEmpty)g.DrawImage(image,clip,clip,GraphicsUnit.Pixel);
+        }
         public static void Backdrop(Graphics g,Rectangle bounds)
         {
             if(bounds.Width<1||bounds.Height<1)return;
@@ -46,14 +52,14 @@ namespace QQImageSwitch
             {
                 if(backdrop==null||backdrop.Size!=ClientSize||backdropColor!=BackColor)
                 {
-                    if(backdrop!=null)backdrop.Dispose();backdrop=new Bitmap(Width,Height);backdropColor=BackColor;
+                    if(backdrop!=null)backdrop.Dispose();backdrop=new Bitmap(Width,Height,System.Drawing.Imaging.PixelFormat.Format32bppPArgb);backdropColor=BackColor;
                     using(var g=Graphics.FromImage(backdrop))
                     {
                         if(BackColor==Color.White)using(var brush=new LinearGradientBrush(ClientRectangle,Color.FromArgb(254,253,255),Color.FromArgb(245,248,254),75f))g.FillRectangle(brush,ClientRectangle);
                         else SoftTheme.Backdrop(g,ClientRectangle);
                     }
                 }
-                e.Graphics.DrawImageUnscaled(backdrop,0,0);
+                SoftTheme.PaintBackdrop(e.Graphics,backdrop);
             }
             else base.OnPaintBackground(e);
         }
@@ -112,7 +118,7 @@ namespace QQImageSwitch
                 if(backdrop==null||backdrop.Size!=ClientSize)
                 {if(backdrop!=null)backdrop.Dispose();backdrop=new Bitmap(Width,Height,System.Drawing.Imaging.PixelFormat.Format32bppPArgb);using(var g=Graphics.FromImage(backdrop)){g.Clear(Color.Transparent);SoftTheme.Card(g,ClientRectangle,BackColor);}}
                 if(Parent!=null){var state=e.Graphics.Save();e.Graphics.TranslateTransform(-Left,-Top);InvokePaintBackground(Parent,new PaintEventArgs(e.Graphics,new Rectangle(Left,Top,Width,Height)));e.Graphics.Restore(state);}else e.Graphics.Clear(SoftTheme.Background);
-                e.Graphics.DrawImageUnscaled(backdrop,0,0);
+                SoftTheme.PaintBackdrop(e.Graphics,backdrop);
             }
             else base.OnPaintBackground(e);
         }
@@ -326,6 +332,14 @@ namespace QQImageSwitch
                         g.DrawLines(pen,new[]{new PointF(x+unit*.31f,y+unit*.10f),new PointF(x+unit*.09f,y+unit*.32f),new PointF(x+unit*.31f,y+unit*.54f)});
                     }
                     else if(NavigationIcon==3){g.DrawLine(pen,x+3,y,x+unit,y+unit);g.DrawLine(pen,x,y+unit,x+unit,y);g.DrawEllipse(pen,x,y,unit,unit);}
+                    else if(NavigationIcon==12)
+                    {
+                        float a=unit*.37f,b=unit*.63f;
+                        g.DrawLines(pen,new[]{new PointF(x,y+a),new PointF(x+a,y+a),new PointF(x+a,y)});
+                        g.DrawLine(pen,x,y,x+a,y+a);
+                        g.DrawLines(pen,new[]{new PointF(x+b,y+unit),new PointF(x+b,y+b),new PointF(x+unit,y+b)});
+                        g.DrawLine(pen,x+b,y+b,x+unit,y+unit);
+                    }
                     else if(NavigationIcon==11){g.DrawRectangle(pen,x,y,unit,unit);g.DrawLine(pen,x+unit*.5f,y,x+unit*.5f,y+unit);g.DrawLine(pen,x+unit*.12f,y+unit*.3f,x+unit*.38f,y+unit*.3f);g.DrawLine(pen,x+unit*.62f,y+unit*.3f,x+unit*.88f,y+unit*.3f);}
                     else if(NavigationIcon==10){foreach(var r in new[]{new RectangleF(x,y,unit*.4f,unit*.4f),new RectangleF(x+unit*.6f,y,unit*.4f,unit*.4f),new RectangleF(x,y+unit*.6f,unit*.4f,unit*.4f)}){g.DrawRectangle(pen,r.X,r.Y,r.Width,r.Height);g.FillRectangle(fill,r.X+r.Width*.3f,r.Y+r.Height*.3f,r.Width*.4f,r.Height*.4f);}g.FillRectangle(fill,x+unit*.6f,y+unit*.6f,unit*.18f,unit*.18f);g.FillRectangle(fill,x+unit*.82f,y+unit*.82f,unit*.18f,unit*.18f);}
                     else if(NavigationIcon==4){for(int row=0;row<2;row++)for(int col=0;col<2;col++)g.FillRectangle(fill,x+col*unit*.58f,y+row*unit*.58f,unit*.38f,unit*.38f);}

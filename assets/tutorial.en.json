@@ -77,6 +77,26 @@
       "output": "Client outputs use the Scramble subfolder; web outputs use browser downloads. PNG images with unchanged dimensions and pixels can be restored with matching coefficient and rounds. Lossy re-encoding, resizing, screenshots and green clipping cannot be undone. Browser Canvas may round transparent pixel colors. Original file encoding and metadata are not restored. Platform publishing outcomes require actual verification."
     },
     {
+      "id": "compress",
+      "title": "Compress images",
+      "intro": "Reduce the file size of static PNG, JPG and JPEG images locally. The format, width, height, pixel count and PNG transparency stay the same.",
+      "stepsTitle": "Steps",
+      "steps": [
+        "Open Compress images directly below Scramble and import one or more files. Windows also supports drag and drop.",
+        "Choose a mode and a destination. To try reducing a 4 MB file to about 1 MB, select Target 75% savings (lossy).",
+        "Choose Compress all or Compress selected. On Android, checked items take priority. Review the original size, output size and percentage saved."
+      ],
+      "optionsTitle": "Options and usage details",
+      "options": [
+        "Lossless is the default. It preserves pixel values by optimizing PNG encoding or removing JPEG metadata. Some JPEGs have no room for further lossless savings.",
+        "Balanced (lossy) slightly reduces PNG color precision or re-encodes JPEG at quality 88. Target 75% savings (lossy) tries different palette sizes or JPEG quality levels. Banding or loss of detail can occur.",
+        "Actual savings depend on the source. Transparent, indexed and high-bit-depth PNGs may shrink less. Animated and interlaced PNGs are skipped.",
+        "Compression may discard prompts, workflows and other embedded data. Keep originals, especially for scrambled images, disguised files and AI artwork."
+      ],
+      "outputTitle": "Output, restoration and compatibility",
+      "output": "Only smaller copies are saved to the compression subfolder shown under Destination. Files with no reduction are marked as skipped. Originals remain intact."
+    },
+    {
       "id": "disguise",
       "title": "File disguise",
       "intro": "Combine a video or archive with a cover in a JPG/PNG-looking file, then extract the original. Videos are not transcoded and source archives are not recompressed.",

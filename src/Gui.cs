@@ -188,7 +188,7 @@ namespace QQImageSwitch
             locationRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));locationRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));locationRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             locationRow.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             var locationLabel=Ui.Text("保存位置",10);locationLabel.Anchor=AnchorStyles.Left;locationLabel.Margin=new Padding(0,0,14,8);
-            exportFolder=new SoftInput {Text=exportLocation.Load(),Dock=DockStyle.Fill,Margin=new Padding(0,5,12,12)};
+            exportFolder=new SoftInput {Text=exportLocation.Current,Dock=DockStyle.Fill,Margin=new Padding(0,5,12,12)};
             browseFolder=Ui.Button("浏览…",delegate{ChooseExportFolder();});
             locationRow.Controls.Add(locationLabel,0,0);locationRow.Controls.Add(exportFolder,1,0);locationRow.Controls.Add(browseFolder,2,0);Ui.Add(footer,locationRow);
             locationHint=Ui.Text("自动记住根目录；导出时自动放入「双图切换」子文件夹。",9);Ui.Add(footer,locationHint);
@@ -220,25 +220,27 @@ namespace QQImageSwitch
         void EnsureMergedRestore()
         {
             if(mergedRestore!=null)return;content.SuspendLayout();
-            try{int row=content.GetRow(restorePlaceholder);mergedRestore=new FileToolPage(2,exportLocation,preferences,SetNavigationBusy);mergedRestore.Visible=false;disguisePage.Controls.Add(mergedRestore);mergedRestore.ConfigureEmbeddedRestore(delegate{if(string.IsNullOrWhiteSpace(exportFolder.Text)&&!ChooseExportFolder())return null;if(!RememberExportFolder(false))return null;return exportLocation.Load();});content.Controls.Remove(restorePlaceholder);restorePlaceholder.Dispose();restorePlaceholder=null;content.Controls.Add(mergedRestore.EmbedBody(),0,row);mergedRestore.SetPreviewViewport(scroll);}
+            try{int row=content.GetRow(restorePlaceholder);mergedRestore=new FileToolPage(2,exportLocation,preferences,SetNavigationBusy);mergedRestore.Visible=false;disguisePage.Controls.Add(mergedRestore);mergedRestore.ConfigureEmbeddedRestore(delegate{if(string.IsNullOrWhiteSpace(exportFolder.Text)&&!ChooseExportFolder())return null;if(!RememberExportFolder(false))return null;return exportLocation.Current;});content.Controls.Remove(restorePlaceholder);restorePlaceholder.Dispose();restorePlaceholder=null;content.Controls.Add(mergedRestore.EmbedBody(),0,row);mergedRestore.SetPreviewViewport(scroll);}
             finally{content.ResumeLayout(true);Relayout();}
             scroll.AutoScrollPosition=new Point(0,content.Height);
         }
+        static readonly int[] NavigationOrder={0,8,2,11,7,1,3,4,5,9,6,10};
         void CreateNavigation()
         {
             disguisePage=new SoftPanel {Dock=DockStyle.Fill};var existing=Controls.Cast<Control>().ToArray();
             foreach(var control in existing){Controls.Remove(control);disguisePage.Controls.Add(control);}scroll.BringToFront();
             pageHost=new ToolPageHost {Dock=DockStyle.Fill};Controls.Add(pageHost);pageHost.Controls.Add(disguisePage);pages.Add(disguisePage);
-            for(int i=1;i<11;i++)pages.Add(null);
+
             var navScroll=new SoftScrollPanel {Dock=DockStyle.Left,Width=164,AutoScroll=true,BackColor=Color.White,Padding=new Padding(14,22,14,12)};Controls.Add(navScroll);pageHost.BringToFront();
             navigation=Ui.Column(new Padding(0));navScroll.Controls.Add(navigation);
             var navTitle=Ui.Text("工具集合",14,true);var navSubtitle=Ui.Text("图片小助手",9);navTitle.Tag=navSubtitle.Tag="singleline";Ui.Add(navigation,navTitle);Ui.Add(navigation,navSubtitle);
-            string[] names={"双图切换","合成 GIF","图片混淆","清信息","打码","tag读取","设置","文件伪装","背景显图","二维码制作","使用教程"};
+            string[] names={"双图切换","合成 GIF","图片混淆","清信息","打码","tag读取","设置","文件伪装","背景显图","二维码制作","使用教程","图像体积缩小"};
+            while(pages.Count<names.Length)pages.Add(null);
             foreach(string name in names)navigationButtons.Add(null);
-            foreach(int i in new[]{0,8,2,7,1,3,4,5,9,6,10})
+            foreach(int i in NavigationOrder)
             {
                 int index=i;var button=Ui.Button(names[i],delegate{SwitchPage(index);});button.Dock=DockStyle.Top;button.Margin=new Padding(0,0,0,12);button.TextAlign=ContentAlignment.MiddleLeft;
-                ((SoftButton)button).NavigationIcon=i==10?11:i==9?10:i==8?9:i==2?8:i;button.Padding=new Padding(40,9,12,9);
+                ((SoftButton)button).NavigationIcon=i==11?12:i==10?11:i==9?10:i==8?9:i==2?8:i;button.Padding=new Padding(40,9,12,9);
                 navigationButtons[i]=button;Ui.Add(navigation,button);
             }
             bool sizingNavigation=false;
@@ -277,9 +279,9 @@ namespace QQImageSwitch
         void EnsurePage(int index)
         {
             if(pages[index]!=null)return;
-            ToolPage page=index==2?(ToolPage)new ObfuscationPage(exportLocation,SetNavigationBusy):index<=3?(ToolPage)new FileToolPage(index,exportLocation,preferences,SetNavigationBusy):
+            ToolPage page=index==11?(ToolPage)new CompressionPage(exportLocation,SetNavigationBusy):index==2?(ToolPage)new ObfuscationPage(exportLocation,SetNavigationBusy):index<=3?(ToolPage)new FileToolPage(index,exportLocation,preferences,SetNavigationBusy):
                 index==4?(ToolPage)new RedactPage(exportLocation,SetNavigationBusy):index==5?(ToolPage)new InspectionPage(exportLocation,SetNavigationBusy):index==7?(ToolPage)new FileDisguisePage(exportLocation,SetNavigationBusy):index==8?(ToolPage)new BackgroundRevealPage(exportLocation,SetNavigationBusy):index==9?(ToolPage)new QrPage(exportLocation,SetNavigationBusy):index==10?(ToolPage)new TutorialPage(exportLocation,SetNavigationBusy):new SettingsPage(exportLocation,preferences,ApplyPreferences,SetNavigationBusy);
-            page.Visible=false;pages[index]=page;pageHost.Controls.Add(page);HeightResize.Tree(page);
+            page.Visible=false;page.Size=pageHost.ClientSize;pages[index]=page;pageHost.Controls.Add(page);HeightResize.Tree(page);
         }
         void SaveActiveLocation(){if(activePage==0)RememberExportFolder(false);else ((ToolPage)pages[activePage]).OutputFolder.Remember();}
         public void SwitchPage(int index)
@@ -291,17 +293,27 @@ namespace QQImageSwitch
             try
             {
                 EnsurePage(index);
-                pages[index].BringToFront();pages[index].Visible=true;SaveActiveLocation();if(activePage>0)((ToolPage)pages[activePage]).OnLeavePage();activePage=index;
-                for(int i=0;i<pages.Count;i++)
+                int previous=activePage;
+                if(previous!=index)
                 {
-                    if(pages[i]!=null)pages[i].Visible=i==index;navigationButtons[i].BackColor=i==index?Ui.Purple:Color.White;
-                    navigationButtons[i].ForeColor=i==index?Color.White:Ui.Ink;
+                    SaveActiveLocation();
+                    if(previous>0)((ToolPage)pages[previous]).OnLeavePage();
+                    pages[previous].Visible=false;
+                    navigationButtons[previous].BackColor=Color.White;
+                    navigationButtons[previous].ForeColor=Ui.Ink;
                 }
-                pages[index].BringToFront();((ScrollableControl)navigation.Parent).ScrollControlIntoView(navigationButtons[index]);
-                if(index==0){exportFolder.Text=exportLocation.Load();ApplyPreferences();}
+                activePage=index;
+                pages[index].Visible=true;
+                navigationButtons[index].BackColor=Ui.Purple;
+                navigationButtons[index].ForeColor=Color.White;
+                var nav=(ScrollableControl)navigation.Parent;
+                var button=navigationButtons[index];
+                if(!nav.ClientRectangle.Contains(new Rectangle(navigation.Left+button.Left,navigation.Top+button.Top,button.Width,button.Height)))
+                    nav.ScrollControlIntoView(button);
+                if(index==0){exportFolder.Text=exportLocation.Current;ApplyPreferences();}
                 else ((ToolPage)pages[index]).OnEnterPage();
             }
-            finally{pageHost.ResumeLayout(true);pageHost.Invalidate(false);}
+            finally{pageHost.ResumeLayout(true);}
         }
         [System.Runtime.InteropServices.DllImport("user32.dll")]static extern IntPtr SendMessage(IntPtr window,int message,IntPtr wparam,IntPtr lparam);
         void RememberPreferences()
@@ -645,6 +657,7 @@ namespace QQImageSwitch
         {
             try
             {
+                if(!showError&&exportFolder.Text==exportLocation.Current)return true;
                 string path=ExportLocation.Normalize(exportFolder.Text);exportFolder.Text=path;
                 exportLocation.Save(path);locationHint.Text="自动记住根目录；导出时自动放入「双图切换」子文件夹。";return true;
             }
@@ -784,7 +797,7 @@ namespace QQImageSwitch
                 navigationButtons[index].PerformClick();Application.DoEvents();
                 if(activePage!=index||!pages[index].Visible||pages.Where((p,i)=>i!=index&&p!=null).Any(p=>p.Visible))throw new Exception("Navigation did not switch independent page "+index);
                 if(navigationButtons[index].BackColor!=Ui.Purple)throw new Exception("Active page button not highlighted");
-                if(((ToolPage)pages[index]).OutputFolder.Folder!=exportLocation.Load())throw new Exception("Folder was not shared between pages");
+                if(((ToolPage)pages[index]).OutputFolder.Folder!=exportLocation.Current)throw new Exception("Folder was not shared between pages");
             }
             navigationButtons[0].PerformClick();Application.DoEvents();
             if(items.Count!=count||(count>0&&items[0].CoverPath!=paired))throw new Exception("Page switching discarded cover pairing");
@@ -807,11 +820,11 @@ namespace QQImageSwitch
         internal void ChooseLanguage(bool english){EnsurePage(6);((SettingsPage)pages[6]).ChooseLanguage(english);}
         internal void CheckLanguageBehavior(string report)
         {
-            foreach(int index in new[]{0,8,2,7,1,3,4,5,9,6,10})DemoPage(index);
+            foreach(int index in NavigationOrder)DemoPage(index);
             string originalFolder=exportFolder.Text;var paths=items.Select(i=>i.Path).ToArray();string text=coverText.Text;string fileState=((FileDisguisePage)pages[7]).StateFingerprint();
             ChooseLanguage(true);Application.DoEvents();if(!L.English||new ToolPreferences(exportLocation.SettingsFile).Language!="en"||Text!="AI Image Editing Tools")throw new Exception("Language did not switch or persist");
             var untranslated=new List<string>();
-            foreach(int index in new[]{0,8,2,7,1,3,4,5,9,6,10})
+            foreach(int index in NavigationOrder)
             {
                 SwitchPage(index);Application.DoEvents();ValidateLayout();
                 foreach(Control c in ControlTree(pages[index]))
@@ -827,12 +840,12 @@ namespace QQImageSwitch
             ChooseLanguage(false);Application.DoEvents();if(L.English||Text!="AI Image Editing Tools"||new ToolPreferences(exportLocation.SettingsFile).Language!="zh")throw new Exception("Switching back did not restore Chinese captions");
             foreach(var b in navigationButtons)if(b.Text!=L.Canonical(b.Text)||!System.Text.RegularExpressions.Regex.IsMatch(b.Text,@"[\u4e00-\u9fff]"))throw new Exception("Chinese navigation caption was lost");
             if(L.T("参数读取")!="参数读取")throw new Exception("Inactive translation modified text");
-            File.WriteAllText(report,"PASS: live Chinese/English switching across eleven pages, saved language preference, navigation and full button hints, original filenames/paths/prompts/queue preserved, switching back restores Chinese.");
+            File.WriteAllText(report,"PASS: live Chinese/English switching across twelve pages, saved language preference, navigation and full button hints, original filenames/paths/prompts/queue preserved, switching back restores Chinese.");
         }
         static IEnumerable<Control> ControlTree(Control c){foreach(Control child in c.Controls){yield return child;foreach(var next in ControlTree(child))yield return next;}}
         public void CheckButtonHints()
         {
-            foreach(int index in new[]{0,8,2,7,1,3,4,5,9,6,10}){SwitchPage(index);foreach(var button in ButtonTree(pages[index]))button.TestHint();}
+            foreach(int index in NavigationOrder){SwitchPage(index);foreach(var button in ButtonTree(pages[index]))button.TestHint();}
             foreach(var button in navigationButtons)((SoftButton)button).TestHint();
             using(var button=new SoftButton{Text="完整的很长按钮名称"}){button.TestHint();button.Text="更新后的名称";button.TestHint();button.Text="";button.AccessibleName="复制正面 tag";button.TestHint();}
         }

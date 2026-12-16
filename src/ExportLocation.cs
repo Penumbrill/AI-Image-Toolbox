@@ -12,9 +12,13 @@ namespace QQImageSwitch
         {
             settingsFile=file??Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"QQImageSwitch","export-folder.txt");
         }
+        // All pages share this instance. Avoid disk and network path checks on navigation.
+        string current;
+        internal string Current {get{return current??(current=Load());}}
         public string Load()
         {
-            try{return File.Exists(settingsFile)?Normalize(File.ReadAllText(settingsFile,Encoding.UTF8)):"";}
+            current="";
+            try{return current=File.Exists(settingsFile)?Normalize(File.ReadAllText(settingsFile,Encoding.UTF8)):"";}
             catch(IOException){return "";}
             catch(UnauthorizedAccessException){return "";}
             catch(ArgumentException){return "";}
@@ -33,16 +37,16 @@ namespace QQImageSwitch
         public void Save(string folder)
         {
             string path=Normalize(folder);
-            if(path==Load())return;
+            if(path==Current)return;
             string parent=Path.GetDirectoryName(Path.GetFullPath(settingsFile));Directory.CreateDirectory(parent);
-            Codec.SaveAtomic(settingsFile,Encoding.UTF8.GetBytes(path));
+            Codec.SaveAtomic(settingsFile,Encoding.UTF8.GetBytes(path));current=path;
         }
         public static string FunctionPath(string folder,string feature)
         {
             if(feature=="还原")feature="双图切换"; // Keep older callers on the merged page's destination.
             string root=Normalize(folder);
             if(root.Length==0)throw new ArgumentException("请先选择保存位置。");
-            if(feature!="双图切换"&&feature!="背景显图"&&feature!="图片混淆"&&feature!="合成GIF"&&feature!="清信息"&&feature!="打码"&&feature!="tag读取"&&feature!="文件伪装"&&feature!="二维码制作")throw new ArgumentException("未知功能文件夹。");
+            if(feature!="双图切换"&&feature!="背景显图"&&feature!="图像体积缩小"&&feature!="图片混淆"&&feature!="合成GIF"&&feature!="清信息"&&feature!="打码"&&feature!="tag读取"&&feature!="文件伪装"&&feature!="二维码制作")throw new ArgumentException("未知功能文件夹。");
             return Path.Combine(root,feature);
         }
         public static string FunctionFolder(string folder,string feature)

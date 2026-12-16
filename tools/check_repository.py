@@ -66,7 +66,7 @@ if apk.exists():
 for required in ['LICENSE', 'README.md', 'README.en.md', 'THIRD_PARTY_NOTICES.md', '.gitignore', '.gitattributes']:
     if not (ROOT / required).is_file():
         errors.append('Missing repository file: ' + required)
-chapter_order = ['dual', 'background', 'scramble', 'disguise', 'gif', 'clean', 'redact', 'tags', 'qr', 'settings']
+chapter_order = ['dual', 'background', 'scramble', 'compress', 'disguise', 'gif', 'clean', 'redact', 'tags', 'qr', 'settings']
 for language, readme in [('zh', 'README.md'), ('en', 'README.en.md')]:
     guide = json.loads((ROOT / f'assets/tutorial.{language}.json').read_text(encoding='utf-8'))
     if [chapter['id'] for chapter in guide['chapters']] != chapter_order:
